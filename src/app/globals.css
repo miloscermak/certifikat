@@ -238,3 +238,26 @@ body {
     box-shadow: 3px 3px 0 #000;
   }
 }
+
+/* Print styles */
+@media print {
+  header,
+  footer,
+  .btn,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .comic-border {
+    box-shadow: none !important;
+    border-width: 2px !important;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  .certificate-card {
+    break-inside: avoid;
+  }
+}
