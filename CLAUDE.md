@@ -11,11 +11,12 @@ Gift certificate web application for Inspiruj.se workshops and events. Creates p
 - **Frontend:** Next.js 14 (App Router), React 18, TypeScript
 - **Styling:** Tailwind CSS with comic book theme
 - **Backend:** Next.js API Routes
-- **Database:** PostgreSQL with Prisma ORM
+- **Database:** PostgreSQL (Supabase) with Prisma ORM
 - **Authentication:** JWT tokens with bcrypt password hashing
 - **QR Codes:** qrcode library
+- **Hosting:** Vercel
 
-## Quick Start
+## Quick Start (Local Development)
 
 ```bash
 # Install dependencies
@@ -34,6 +35,60 @@ npm run db:push
 # Run development server
 npm run dev
 ```
+
+## Production Deployment
+
+### Step 1: Create Supabase Database
+
+1. Go to [supabase.com](https://supabase.com) and create a new project
+2. Wait for the database to be provisioned (~2 minutes)
+3. Go to **Project Settings > Database**
+4. Copy the connection strings:
+   - **Connection pooling** → `DATABASE_URL` (port 6543, add `?pgbouncer=true`)
+   - **Direct connection** → `DIRECT_URL` (port 5432)
+
+Example:
+```
+DATABASE_URL="postgresql://postgres.xxxx:password@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
+DIRECT_URL="postgresql://postgres.xxxx:password@aws-0-eu-central-1.pooler.supabase.com:5432/postgres"
+```
+
+### Step 2: Deploy to Vercel
+
+1. Go to [vercel.com](https://vercel.com) and sign in with GitHub
+2. Click **"Add New Project"**
+3. Import your GitHub repository
+4. Configure **Environment Variables**:
+
+| Variable | Value | Required |
+|----------|-------|----------|
+| `DATABASE_URL` | Supabase pooler URL (port 6543) | Yes |
+| `DIRECT_URL` | Supabase direct URL (port 5432) | Yes |
+| `ADMIN_PASSWORD` | Your admin password | Yes |
+| `JWT_SECRET` | Random 32+ char string | Yes |
+| `NEXT_PUBLIC_APP_URL` | `https://your-domain.vercel.app` | Yes |
+
+5. Click **Deploy**
+
+### Step 3: Initialize Database
+
+After first deployment, run database migration:
+
+```bash
+# Option A: Using Vercel CLI
+vercel env pull .env.local
+npm run db:push
+
+# Option B: Using Supabase SQL Editor
+# Copy and run the SQL from prisma/schema.prisma manually
+```
+
+### Step 4: Custom Domain (Optional)
+
+1. In Vercel, go to **Settings > Domains**
+2. Add your custom domain (e.g., `darujiai.cz`)
+3. Update DNS records as instructed
+4. Update `NEXT_PUBLIC_APP_URL` environment variable
 
 ## Project Structure
 
@@ -54,12 +109,13 @@ src/
 │   ├── HalftonePattern.tsx
 │   ├── Layout.tsx
 │   └── Modal.tsx
-└── lib/                   # Utilities
-    ├── auth.ts            # Authentication helpers
-    ├── db.ts              # Prisma client
-    ├── qr.ts              # QR code generation
-    ├── utils.ts           # General utilities
-    └── validation.ts      # Zod schemas
+├── lib/                   # Utilities
+│   ├── auth.ts            # Authentication helpers
+│   ├── db.ts              # Prisma client
+│   ├── qr.ts              # QR code generation
+│   ├── utils.ts           # General utilities
+│   └── validation.ts      # Zod schemas
+└── middleware.ts          # Rate limiting
 ```
 
 ## Key Features
@@ -115,19 +171,24 @@ POST   /api/validate-code         # Validate discount code
 - `name`, `date`, `time`, `location`, `description`
 - `price`, `capacity`, `active`
 
-## Authentication
+## Security Features
 
-Simple password-based auth stored in `ADMIN_PASSWORD` env var. JWT token stored in httpOnly cookie.
+- JWT authentication with httpOnly cookies
+- Password hashing with bcrypt
+- Rate limiting (60 requests/minute per IP)
+- Security headers (HSTS, XSS protection, etc.)
+- Input validation with Zod schemas
 
-## Deployment
+## Environment Variables
 
-### Vercel (Recommended)
-1. Connect GitHub repo to Vercel
-2. Set environment variables
-3. Deploy
-
-### Database
-Recommended: Supabase, Neon, or PlanetScale for PostgreSQL hosting.
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `DATABASE_URL` | Supabase connection pooler URL | Yes |
+| `DIRECT_URL` | Supabase direct connection URL | Yes |
+| `ADMIN_PASSWORD` | Admin login password | Yes |
+| `JWT_SECRET` | Secret for JWT tokens (32+ chars) | Yes |
+| `NEXT_PUBLIC_APP_URL` | Production URL for QR codes | Yes |
+| `ADMIN_EMAILS` | Comma-separated admin emails | No |
 
 ## Development Notes
 
@@ -135,3 +196,4 @@ Recommended: Supabase, Neon, or PlanetScale for PostgreSQL hosting.
 - QR codes link to public certificate URL
 - Comic book styling uses Bangers and Comic Neue fonts
 - All admin routes are protected with JWT middleware
+- API routes have rate limiting enabled

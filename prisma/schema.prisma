@@ -6,8 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum CertificateType {
@@ -16,7 +17,7 @@ enum CertificateType {
 }
 
 model Certificate {
-  id            String          @id @default(cuid()) @db.VarChar(6)
+  id            String          @id @db.VarChar(6)
   type          CertificateType
   recipientName String          @map("recipient_name") @db.VarChar(255)
   giverName     String?         @map("giver_name") @db.VarChar(255)
@@ -49,7 +50,7 @@ model Certificate {
 }
 
 model Event {
-  id           String        @id @default(cuid()) @db.VarChar(6)
+  id           String        @id @db.VarChar(6)
   name         String        @db.VarChar(255)
   date         DateTime      @db.Date
   time         String?       @db.VarChar(10)
