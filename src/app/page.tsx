@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Layout from '@/components/Layout'
 import ComicBurst from '@/components/ComicBurst'
+import CertificateSearch from '@/components/CertificateSearch'
 
 export default function HomePage() {
   return (
@@ -175,30 +176,7 @@ export default function HomePage() {
           <p className="font-comic text-gray-600 mb-6">
             Zadejte kód certifikátu pro zobrazení detailů
           </p>
-          <form
-            action="/verify"
-            method="GET"
-            className="flex gap-4"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const form = e.target as HTMLFormElement
-              const code = (form.elements.namedItem('code') as HTMLInputElement).value
-              if (code) {
-                window.location.href = `/${code.toUpperCase()}`
-              }
-            }}
-          >
-            <input
-              type="text"
-              name="code"
-              placeholder="Např. ABC123"
-              className="form-input flex-1 text-center font-mono text-xl tracking-wider uppercase"
-              maxLength={6}
-            />
-            <button type="submit" className="btn btn-primary">
-              Ověřit
-            </button>
-          </form>
+          <CertificateSearch />
         </div>
       </section>
     </Layout>
