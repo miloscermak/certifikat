@@ -1,21 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyPassword, createToken, setAuthCookie, clearAuthCookie, getSession } from '@/lib/auth'
-import { loginSchema } from '@/lib/validation'
 
 // POST /api/auth - Login
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const validation = loginSchema.safeParse(body)
+    const { password } = body
 
-    if (!validation.success) {
+    if (!password) {
       return NextResponse.json(
-        { error: 'Neplatná data', details: validation.error.errors },
+        { error: 'Heslo je povinné' },
         { status: 400 }
       )
     }
 
-    const { password } = validation.data
     const isValid = await verifyPassword(password)
 
     if (!isValid) {
