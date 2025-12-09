@@ -2,22 +2,15 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Dárkový Certifikát | Inspiruj.se',
-  description: 'Darujte zážitek - dárkové certifikáty na workshopy a akce Inspiruj.se',
-  keywords: ['dárkový certifikát', 'workshop', 'kurz', 'inspiruj.se', 'dárek'],
-  authors: [{ name: 'Inspiruj.se' }],
+  title: 'Daruj AI',
+  description: 'Daruj zážitek s umělou inteligencí',
   openGraph: {
-    title: 'Dárkový Certifikát | Inspiruj.se',
-    description: 'Darujte zážitek - dárkové certifikáty na workshopy a akce Inspiruj.se',
+    title: 'Daruj AI',
+    description: 'Daruj zážitek s umělou inteligencí',
     url: 'https://darujiai.cz',
-    siteName: 'Dárkový Certifikát',
+    siteName: 'Daruj AI',
     locale: 'cs_CZ',
     type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Dárkový Certifikát | Inspiruj.se',
-    description: 'Darujte zážitek - dárkové certifikáty na workshopy a akce',
   },
   robots: {
     index: true,
@@ -32,7 +25,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="cs">
-      <body className="min-h-screen bg-cream">
+      <body>
         {children}
       </body>
     </html>
