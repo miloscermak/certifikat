@@ -11,73 +11,13 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-enum CertificateType {
-  event
-  credit
-}
-
 model Certificate {
-  id            String          @id @db.VarChar(6)
-  type          CertificateType
-  recipientName String          @map("recipient_name") @db.VarChar(255)
-  giverName     String?         @map("giver_name") @db.VarChar(255)
-  message       String?         @db.Text
-
-  // Event type fields
-  eventId       String?         @map("event_id") @db.VarChar(6)
-  event         Event?          @relation(fields: [eventId], references: [id])
-  eventName     String?         @map("event_name") @db.VarChar(255)
-  eventDate     DateTime?       @map("event_date") @db.Date
-  eventTime     String?         @map("event_time") @db.VarChar(10)
-  eventLocation String?         @map("event_location") @db.VarChar(255)
-
-  // Credit type fields
-  creditAmount  Int?            @map("credit_amount")
-  discountCode  String?         @unique @map("discount_code") @db.VarChar(5)
-
-  // Status
-  used          Boolean         @default(false)
-  usedAt        DateTime?       @map("used_at")
-
-  // Timestamps
-  createdAt     DateTime        @default(now()) @map("created_at")
-  updatedAt     DateTime        @updatedAt @map("updated_at")
-
-  // Relations
-  reservations  Reservation[]
+  id        String   @id @db.VarChar(5)
+  nazev     String   @db.VarChar(255)
+  jmeno     String   @db.VarChar(255)
+  zprava    String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("certificates")
-}
-
-model Event {
-  id           String        @id @db.VarChar(6)
-  name         String        @db.VarChar(255)
-  date         DateTime      @db.Date
-  time         String?       @db.VarChar(10)
-  location     String?       @db.VarChar(255)
-  description  String?       @db.Text
-  price        Int?
-  capacity     Int?
-  active       Boolean       @default(true)
-  createdAt    DateTime      @default(now()) @map("created_at")
-
-  // Relations
-  certificates Certificate[]
-  reservations Reservation[]
-
-  @@map("events")
-}
-
-model Reservation {
-  id            Int         @id @default(autoincrement())
-  certificateId String      @map("certificate_id") @db.VarChar(6)
-  certificate   Certificate @relation(fields: [certificateId], references: [id])
-  eventId       String      @map("event_id") @db.VarChar(6)
-  event         Event       @relation(fields: [eventId], references: [id])
-  attendeeEmail String      @map("attendee_email") @db.VarChar(255)
-  attendeePhone String?     @map("attendee_phone") @db.VarChar(20)
-  notes         String?     @db.Text
-  createdAt     DateTime    @default(now()) @map("created_at")
-
-  @@map("reservations")
 }

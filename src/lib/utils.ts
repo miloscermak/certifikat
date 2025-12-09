@@ -4,16 +4,16 @@ import prisma from './db'
 const SAFE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 
 /**
- * Generate a unique code for certificates or discount codes
+ * Generate a unique 5-character code for certificates
  */
-export async function generateUniqueCode(length: number = 6): Promise<string> {
+export async function generateUniqueCode(): Promise<string> {
   let code: string
   let attempts = 0
   const maxAttempts = 100
 
   do {
     code = Array.from(
-      { length },
+      { length: 5 },
       () => SAFE_CHARS[Math.floor(Math.random() * SAFE_CHARS.length)]
     ).join('')
     attempts++
@@ -30,11 +30,8 @@ export async function generateUniqueCode(length: number = 6): Promise<string> {
  * Check if a code already exists in the database
  */
 async function codeExists(code: string): Promise<boolean> {
-  const [certificate, discountCode] = await Promise.all([
-    prisma.certificate.findUnique({ where: { id: code } }),
-    prisma.certificate.findFirst({ where: { discountCode: code } }),
-  ])
-  return certificate !== null || discountCode !== null
+  const certificate = await prisma.certificate.findUnique({ where: { id: code } })
+  return certificate !== null
 }
 
 /**
@@ -50,36 +47,9 @@ export function formatDate(date: Date | string): string {
 }
 
 /**
- * Format time for display
- */
-export function formatTime(time: string): string {
-  return time.replace(':', ':')
-}
-
-/**
- * Format currency
- */
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('cs-CZ', {
-    style: 'currency',
-    currency: 'CZK',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount)
-}
-
-/**
  * Generate certificate URL
  */
 export function getCertificateUrl(id: string): string {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://darujiai.cz'
-  return `${baseUrl}/${id}`
-}
-
-/**
- * Validate email format
- */
-export function isValidEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
+  return `${baseUrl}/certifikat/${id}`
 }
