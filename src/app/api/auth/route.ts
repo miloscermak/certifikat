@@ -31,8 +31,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, token })
   } catch (error) {
     console.error('Error during login:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Přihlášení selhalo' },
+      {
+        error: 'Přihlášení selhalo',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }
@@ -64,8 +68,12 @@ export async function DELETE() {
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error during logout:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Odhlášení selhalo' },
+      {
+        error: 'Odhlášení selhalo',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }

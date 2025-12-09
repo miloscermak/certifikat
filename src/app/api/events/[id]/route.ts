@@ -34,8 +34,12 @@ export async function GET(
     return NextResponse.json(event)
   } catch (error) {
     console.error('Error fetching event:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se načíst akci' },
+      {
+        error: 'Nepodařilo se načíst akci',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }
@@ -95,8 +99,12 @@ export async function PATCH(
     return NextResponse.json(event)
   } catch (error) {
     console.error('Error updating event:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se aktualizovat akci' },
+      {
+        error: 'Nepodařilo se aktualizovat akci',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }
@@ -146,8 +154,12 @@ export async function DELETE(
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error deleting event:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se smazat akci' },
+      {
+        error: 'Nepodařilo se smazat akci',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }

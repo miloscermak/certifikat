@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   description: 'Darujte zážitek - dárkové certifikáty na workshopy a akce Inspiruj.se',
   keywords: ['dárkový certifikát', 'workshop', 'kurz', 'inspiruj.se', 'dárek'],
   authors: [{ name: 'Inspiruj.se' }],
+  icons: {
+    icon: '/favicon.svg',
+  },
   openGraph: {
     title: 'Dárkový Certifikát | Inspiruj.se',
     description: 'Darujte zážitek - dárkové certifikáty na workshopy a akce Inspiruj.se',

@@ -15,8 +15,12 @@ export async function GET() {
     return NextResponse.json({ events })
   } catch (error) {
     console.error('Error fetching active events:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se načíst akce' },
+      {
+        error: 'Nepodařilo se načíst akce',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }

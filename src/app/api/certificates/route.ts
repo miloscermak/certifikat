@@ -46,8 +46,12 @@ export async function GET(request: NextRequest) {
     })
   } catch (error) {
     console.error('Error fetching certificates:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se načíst certifikáty' },
+      {
+        error: 'Nepodařilo se načíst certifikáty',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }
@@ -112,8 +116,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(certificate, { status: 201 })
   } catch (error) {
     console.error('Error creating certificate:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se vytvořit certifikát' },
+      {
+        error: 'Nepodařilo se vytvořit certifikát',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }

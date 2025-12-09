@@ -49,8 +49,12 @@ export async function POST(request: NextRequest) {
     })
   } catch (error) {
     console.error('Error validating code:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se ověřit kód' },
+      {
+        error: 'Nepodařilo se ověřit kód',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }

@@ -40,8 +40,12 @@ export async function GET(request: NextRequest) {
     })
   } catch (error) {
     console.error('Error fetching events:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se načíst akce' },
+      {
+        error: 'Nepodařilo se načíst akce',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }
@@ -83,8 +87,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(event, { status: 201 })
   } catch (error) {
     console.error('Error creating event:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se vytvořit akci' },
+      {
+        error: 'Nepodařilo se vytvořit akci',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }

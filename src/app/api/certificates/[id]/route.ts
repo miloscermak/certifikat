@@ -59,8 +59,12 @@ export async function GET(
     })
   } catch (error) {
     console.error('Error fetching certificate:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se načíst certifikát' },
+      {
+        error: 'Nepodařilo se načíst certifikát',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }
@@ -128,8 +132,12 @@ export async function PATCH(
     return NextResponse.json(certificate)
   } catch (error) {
     console.error('Error updating certificate:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se aktualizovat certifikát' },
+      {
+        error: 'Nepodařilo se aktualizovat certifikát',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }
@@ -171,8 +179,12 @@ export async function DELETE(
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error deleting certificate:', error)
+    const errorMessage = error instanceof Error ? error.message : String(error)
     return NextResponse.json(
-      { error: 'Nepodařilo se smazat certifikát' },
+      {
+        error: 'Nepodařilo se smazat certifikát',
+        details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+      },
       { status: 500 }
     )
   }
