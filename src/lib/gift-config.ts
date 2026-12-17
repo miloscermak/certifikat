@@ -5,16 +5,20 @@ export function giftOrigin() {
   return new URL(process.env.GIFT_SITE_URL || publicDomain).origin
 }
 
-export function giftOffer() {
+export function giftPrice() {
   const koruny = Number(process.env.GIFT_PRICE_CZK)
+  return Number.isSafeInteger(koruny) && koruny > 0 && koruny <= 99999
+    ? { amount: koruny * 100, price: new Intl.NumberFormat('cs-CZ').format(koruny) + ' Kč' }
+    : null
+}
+
+export function giftOffer() {
   const enabled = process.env.GIFT_SALES_OPEN === 'true'
   const ready = [
     'DATABASE_URL', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET',
     'RESEND_API_KEY', 'GIFT_FROM_EMAIL',
   ].every((name) => Boolean(process.env[name]))
-  return enabled && ready && Number.isSafeInteger(koruny) && koruny > 0 && koruny <= 99999
-    ? { amount: koruny * 100, price: new Intl.NumberFormat('cs-CZ').format(koruny) + ' Kč' }
-    : null
+  return enabled && ready ? giftPrice() : null
 }
 
 export function giftDate(value: Date) {

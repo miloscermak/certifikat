@@ -1,11 +1,12 @@
 import { GiftLayout, PaperCertificate } from '@/components/GiftLayout'
 import { OrderForm } from '@/components/GiftForms'
-import { giftOffer } from '@/lib/gift-config'
+import { giftOffer, giftPrice } from '@/lib/gift-config'
 
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ platba?: string }> }) {
   const offer = giftOffer()
+  const price = giftPrice()
   const canceled = (await searchParams).platba === 'zrusena'
   return (
     <GiftLayout orderLink>
@@ -40,7 +41,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <p>Po zaplacení vám pošleme PDF s unikátním odkazem. Můžete ho vytisknout, dát do obálky nebo přeposlat.</p>
             {canceled && <p role="status">Platba byla zrušena. Pokud chcete certifikát objednat, můžete to zkusit znovu.</p>}
           </div>
-          {offer ? <OrderForm price={offer.price} /> : <p className="gift-closed">Objednávky zatím nejsou otevřené.</p>}
+          {offer ? <OrderForm price={offer.price} /> : <p className="gift-closed">{price && <><strong>{price.price}</strong><br /></>}Objednávky zatím nejsou otevřené.</p>}
         </section>
       </main>
     </GiftLayout>
