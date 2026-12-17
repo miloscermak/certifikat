@@ -1,82 +1,46 @@
-'use client'
+import { GiftLayout, PaperCertificate } from '@/components/GiftLayout'
+import { OrderForm } from '@/components/GiftForms'
+import { giftOffer } from '@/lib/gift-config'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+export const dynamic = 'force-dynamic'
 
 export default function HomePage() {
-  const [code, setCode] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    const trimmedCode = code.trim().toUpperCase()
-
-    if (trimmedCode.length !== 5) {
-      setError('Kód musí mít 5 znaků')
-      return
-    }
-
-    setLoading(true)
-    setError('')
-
-    try {
-      const res = await fetch(`/api/certificates/${trimmedCode}`)
-
-      if (res.ok) {
-        router.push(`/certifikat/${trimmedCode}`)
-      } else {
-        setError('Neplatný kód')
-      }
-    } catch {
-      setError('Něco se pokazilo')
-    } finally {
-      setLoading(false)
-    }
-  }
-
+  const offer = giftOffer()
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-4">
-      <div className="w-full max-w-md text-center">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-12">
-          Daruj AI
-        </h1>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <input
-              type="text"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.toUpperCase())
-                setError('')
-              }}
-              placeholder="Zadej dárkový kód"
-              className="input-code"
-              maxLength={5}
-              autoFocus
-            />
+    <GiftLayout orderLink>
+      <main>
+        <section className="gift-frame gift-hero">
+          <div className="gift-intro">
+            <p className="gift-kicker">Vánoční dárkový certifikát</p>
+            <h1>Letos darujte<br /><em>AI.</em></h1>
+            <p>Workshop nebo online konzultace s Inspiruj.se. Obdarovaný si vybere, co se mu hodí, i kdy se mu to hodí.</p>
+            <a className="gift-button" href="#objednat">Objednat certifikát <span aria-hidden="true">↗</span></a>
           </div>
+          <div className="gift-preview" role="img" aria-label="Ukázka vánočního certifikátu Inspiruj.se">
+            <div className="gift-envelope" aria-hidden="true" />
+            <span className="gift-twinkle" aria-hidden="true">✦</span>
+            <div aria-hidden="true" className="gift-preview-paper"><PaperCertificate /></div>
+          </div>
+        </section>
 
-          {error && (
-            <p className="text-red-500 text-sm">{error}</p>
-          )}
+        <section className="gift-options">
+          <div className="gift-frame">
+            <h2>Co se skrývá pod stromečkem</h2>
+            <div className="gift-options-grid">
+              <article><h3>Workshop o AI</h3><p>Praktické zkoušení nástrojů a nápady, co s nimi dělat v práci i mimo ni.</p></article>
+              <article><h3>Online konzultace</h3><p>Čas na vlastní otázku, rozdělaný projekt nebo něco, s čím se chcete konečně pohnout.</p></article>
+            </div>
+          </div>
+        </section>
 
-          <button
-            type="submit"
-            disabled={loading || code.length !== 5}
-            className="btn btn-primary w-full text-lg"
-          >
-            {loading ? (
-              <span className="spinner" />
-            ) : (
-              'Zobrazit certifikát'
-            )}
-          </button>
-        </form>
-      </div>
-    </main>
+        <section className="gift-frame gift-order" id="objednat">
+          <div>
+            <h2>Připravte dárek</h2>
+            <p>Po zaplacení vám pošleme PDF s unikátním odkazem. Můžete ho vytisknout, dát do obálky nebo přeposlat.</p>
+          </div>
+          {offer ? <OrderForm price={offer.price} /> : <p className="gift-closed">Objednávky zatím nejsou otevřené.</p>}
+        </section>
+      </main>
+    </GiftLayout>
   )
 }

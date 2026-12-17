@@ -169,7 +169,8 @@ export default function AdminPage() {
           </button>
         </div>
 
-        <div className="mb-6">
+        <div className="mb-6 flex flex-wrap gap-3">
+          <a href="/admin/vanocni" className="btn btn-secondary">Vánoční termíny a objednávky</a>
           <button
             onClick={() => setShowForm(!showForm)}
             className="btn btn-primary"

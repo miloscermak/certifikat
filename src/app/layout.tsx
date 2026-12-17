@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Daruj AI',
+  title: 'Darujte AI · Vánoční certifikát Inspiruj.se',
   description: 'Daruj zážitek s umělou inteligencí',
   openGraph: {
-    title: 'Daruj AI',
+    title: 'Darujte AI · Vánoční certifikát Inspiruj.se',
     description: 'Daruj zážitek s umělou inteligencí',
-    url: 'https://darujiai.cz',
+    url: 'https://darek.inspiruj.se',
     siteName: 'Daruj AI',
     locale: 'cs_CZ',
     type: 'website',

@@ -21,3 +21,51 @@ model Certificate {
 
   @@map("certificates")
 }
+
+enum GiftKind {
+  workshop
+  consultation
+}
+
+model GiftOrder {
+  id               String       @id @db.Uuid
+  token            String       @unique @db.VarChar(48)
+  buyerEmail       String       @db.VarChar(254)
+  recipient        String       @db.VarChar(70)
+  giver            String       @db.VarChar(70)
+  dedication       String       @db.VarChar(240)
+  amount           Int
+  createdAt        DateTime     @default(now())
+  paidAt           DateTime?
+  checkoutId       String?      @unique
+  sentAt           DateTime?
+  booking          GiftBooking?
+}
+
+model GiftSlot {
+  id         String        @id @default(uuid()) @db.Uuid
+  kind       GiftKind
+  title      String        @db.VarChar(100)
+  startsAt   DateTime
+  duration   Int
+  capacity   Int
+  details    String        @db.VarChar(300)
+  meetingUrl String?       @db.VarChar(500)
+  active     Boolean       @default(true)
+  bookings   GiftBooking[]
+
+  @@index([active, startsAt])
+}
+
+model GiftBooking {
+  orderId   String    @id @db.Uuid
+  order     GiftOrder @relation(fields: [orderId], references: [id])
+  slotId    String    @db.Uuid
+  slot      GiftSlot  @relation(fields: [slotId], references: [id])
+  email     String    @db.VarChar(254)
+  name      String    @db.VarChar(70)
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@index([slotId])
+}
