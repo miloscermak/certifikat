@@ -8,8 +8,8 @@ export function giftOrigin() {
 export function giftOffer() {
   const koruny = Number(process.env.GIFT_PRICE_CZK)
   const enabled = process.env.GIFT_SALES_OPEN === 'true'
-  const ready = Boolean(process.env.DATABASE_URL || process.env.NETLIFY_DB_URL) && [
-    'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET',
+  const ready = [
+    'DATABASE_URL', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET',
     'RESEND_API_KEY', 'GIFT_FROM_EMAIL',
   ].every((name) => Boolean(process.env[name]))
   return enabled && ready && Number.isSafeInteger(koruny) && koruny > 0 && koruny <= 99999

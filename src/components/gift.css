@@ -24,7 +24,7 @@
 .gift-header a:hover, .gift-footer a:hover, .gift-download:hover { text-decoration: underline; }
 .gift-hero, .gift-redemption {
   display: grid;
-  grid-template-columns: .93fr 1fr;
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1fr);
   gap: clamp(28px, 6vw, 90px);
   align-items: center;
   padding-block: clamp(46px, 8vw, 112px);
@@ -119,12 +119,12 @@
 .paper-giver, .paper-dedication { font-size: .91rem; }
 .paper-dedication { white-space: pre-wrap; }
 .gift-options { background: #1b4035; color: #fff3d9; padding-block: clamp(36px, 5vw, 64px); }
-.gift-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 24px; }
+.gift-options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; margin-top: 24px; }
 .gift-options article { border-top: 1px solid #ffffff45; padding-top: 16px; }
 .gift-options article p { margin-top: 10px; max-width: 43ch; }
 .gift-order {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: clamp(25px, 6vw, 90px);
   padding-block: clamp(42px, 7vw, 85px);
@@ -168,12 +168,12 @@
 .slot-row small { margin-left: 0 !important; }
 @media (max-width: 720px) {
   .gift-frame { width: calc(100% - 34px); }
-  .gift-hero, .gift-order, .gift-redemption { grid-template-columns: 1fr; }
+  .gift-hero, .gift-order, .gift-redemption { grid-template-columns: minmax(0, 1fr); }
   .gift-hero { padding-top: 45px; }
   .gift-preview { min-height: 270px; }
   .gift-preview .gift-paper { min-height: 175px; }
 }
 @media (max-width: 425px) {
-  .gift-options-grid { grid-template-columns: 1fr; }
+  .gift-options-grid { grid-template-columns: minmax(0, 1fr); }
   .gift-header { padding-block: 16px; }
 }

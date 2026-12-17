@@ -4,8 +4,9 @@ import { giftOffer } from '@/lib/gift-config'
 
 export const dynamic = 'force-dynamic'
 
-export default function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ platba?: string }> }) {
   const offer = giftOffer()
+  const canceled = (await searchParams).platba === 'zrusena'
   return (
     <GiftLayout orderLink>
       <main>
@@ -37,6 +38,7 @@ export default function HomePage() {
           <div>
             <h2>Připravte dárek</h2>
             <p>Po zaplacení vám pošleme PDF s unikátním odkazem. Můžete ho vytisknout, dát do obálky nebo přeposlat.</p>
+            {canceled && <p role="status">Platba byla zrušena. Pokud chcete certifikát objednat, můžete to zkusit znovu.</p>}
           </div>
           {offer ? <OrderForm price={offer.price} /> : <p className="gift-closed">Objednávky zatím nejsou otevřené.</p>}
         </section>
