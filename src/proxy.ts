@@ -30,7 +30,7 @@ function isRateLimited(key: string): boolean {
   return false
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Only rate limit API routes
@@ -49,5 +49,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/api/:path*'],
+  matcher: ['/api/auth', '/api/certificates/:path*', '/api/gifts/checkout', '/api/gifts/book/:path*', '/api/gifts/admin'],
 }

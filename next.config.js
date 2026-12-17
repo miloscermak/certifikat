@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  serverExternalPackages: ['pdfkit', 'stripe'],
+  outputFileTracingIncludes: {
+    '/api/gifts/**': ['./src/assets/NotoSans-Regular.ttf'],
+  },
 
   // Production optimizations
   poweredByHeader: false,
@@ -17,7 +21,7 @@ const nextConfig = {
           },
           {
             key: 'Strict-Transport-Security',
-            value: 'max-age=63072000; includeSubDomains; preload'
+            value: 'max-age=31536000'
           },
           {
             key: 'X-Content-Type-Options',
@@ -33,7 +37,7 @@ const nextConfig = {
           },
           {
             key: 'Referrer-Policy',
-            value: 'origin-when-cross-origin'
+            value: 'no-referrer'
           },
         ],
       },

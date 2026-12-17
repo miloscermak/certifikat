@@ -3,12 +3,13 @@ import { prisma } from '@/lib/db'
 import Link from 'next/link'
 
 interface PageProps {
-  params: { kod: string }
+  params: Promise<{ kod: string }>
 }
 
 export default async function CertificatePage({ params }: PageProps) {
+  const { kod } = await params
   const certificate = await prisma.certificate.findUnique({
-    where: { id: params.kod.toUpperCase() },
+    where: { id: kod.toUpperCase() },
   })
 
   if (!certificate) {

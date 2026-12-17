@@ -3,11 +3,12 @@ import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'default-secret-change-in-production'
-)
+function jwtSecret() {
+  const secret = process.env.JWT_SECRET
+  return secret && secret.length >= 32 ? new TextEncoder().encode(secret) : null
+}
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123'
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').filter(Boolean)
 
 export interface JWTPayload {
@@ -22,6 +23,7 @@ export interface JWTPayload {
  */
 export async function verifyPassword(password: string): Promise<boolean> {
   // If ADMIN_PASSWORD looks like a bcrypt hash, compare as hash
+  if (!ADMIN_PASSWORD || !jwtSecret()) return false
   if (ADMIN_PASSWORD.startsWith('$2')) {
     return bcrypt.compare(password, ADMIN_PASSWORD)
   }
@@ -41,11 +43,13 @@ export function isAdminEmail(email: string): boolean {
  * Create a JWT token
  */
 export async function createToken(payload: Partial<JWTPayload>): Promise<string> {
+  const secret = jwtSecret()
+  if (!secret) throw new Error('Chybí JWT_SECRET.')
   const token = await new SignJWT({ ...payload, isAdmin: true })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('24h')
-    .sign(JWT_SECRET)
+    .sign(secret)
 
   return token
 }
@@ -55,7 +59,9 @@ export async function createToken(payload: Partial<JWTPayload>): Promise<string>
  */
 export async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET)
+    const secret = jwtSecret()
+    if (!secret) return null
+    const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] })
     return payload as unknown as JWTPayload
   } catch {
     return null
