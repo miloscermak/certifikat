@@ -1,3 +1,5 @@
+import { timingSafeEqual } from 'node:crypto'
+
 export const giftTitle = 'Vánoční certifikát Inspiruj.se'
 export const publicDomain = 'https://darek.inspiruj.se'
 
@@ -12,13 +14,29 @@ export function giftPrice() {
     : null
 }
 
+function readyGiftPrice() {
+  const ready = ['DATABASE_URL', 'STRIPE_WEBHOOK_SECRET', 'RESEND_API_KEY', 'GIFT_FROM_EMAIL']
+    .every((name) => Boolean(process.env[name]))
+  return ready ? giftPrice() : null
+}
+
+function stripeMode() {
+  return process.env.STRIPE_SECRET_KEY?.match(/^(?:sk|rk)_(test|live)_/)?.[1]
+}
+
 export function giftOffer() {
-  const enabled = process.env.GIFT_SALES_OPEN === 'true'
-  const ready = [
-    'DATABASE_URL', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET',
-    'RESEND_API_KEY', 'GIFT_FROM_EMAIL',
-  ].every((name) => Boolean(process.env[name]))
-  return enabled && ready ? giftPrice() : null
+  return process.env.GIFT_SALES_OPEN === 'true' && stripeMode() === 'live' ? readyGiftPrice() : null
+}
+
+export function sandboxGiftOffer(token: string | null) {
+  const expected = process.env.GIFT_TEST_CHECKOUT_TOKEN
+  if (stripeMode() !== 'test' || !expected || !token) return null
+
+  const suppliedBytes = Buffer.from(token)
+  const expectedBytes = Buffer.from(expected)
+  if (suppliedBytes.length !== expectedBytes.length || !timingSafeEqual(suppliedBytes, expectedBytes)) return null
+
+  return readyGiftPrice()
 }
 
 export function giftDate(value: Date) {

@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { giftOffer } from '@/lib/gift-config'
+import { giftOffer, sandboxGiftOffer } from '@/lib/gift-config'
 import { createCheckout } from '@/lib/gift-payments'
 import { orderSchema } from '@/lib/gift-validation'
 
 export async function POST(request: NextRequest) {
-  const offer = giftOffer()
+  const testToken = request.headers.get('x-gift-test-token')
+  const offer = testToken ? sandboxGiftOffer(testToken) : giftOffer()
   if (!offer) return NextResponse.json({ error: 'Objednávky jsou momentálně zavřené.' }, { status: 503 })
 
   const parsed = orderSchema.safeParse(await request.json().catch(() => null))
