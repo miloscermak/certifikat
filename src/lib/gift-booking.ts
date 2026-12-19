@@ -1,13 +1,13 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type GiftKind } from '@prisma/client'
 import type { z } from 'zod'
 import prisma from './db'
 import { giftDate, giftKindLabels } from './gift-config'
 import { sendGiftMail } from './gift-email'
 import { bookingSchema } from './gift-validation'
 
-export async function availableGiftSlots() {
+export async function availableGiftSlots(kind?: GiftKind) {
   const slots = await prisma.giftSlot.findMany({
-    where: { active: true, startsAt: { gt: new Date() } },
+    where: { kind, active: true, startsAt: { gt: new Date() } },
     include: { _count: { select: { bookings: true } } },
     orderBy: { startsAt: 'asc' },
   })
@@ -17,9 +17,13 @@ export async function availableGiftSlots() {
 export async function bookGift(token: string, input: z.infer<typeof bookingSchema>) {
   const order = await prisma.giftOrder.findUnique({
     where: { token },
-    select: { id: true, paidAt: true },
+    select: { id: true, paidAt: true, personalizationToken: true, personalizedAt: true, experience: true },
   })
-  if (!order?.paidAt) return { error: 'Certifikát jsme nenašli.', status: 404 } as const
+  if (!order?.paidAt || (order.personalizationToken && !order.personalizedAt)) return { error: 'Certifikát jsme nenašli.', status: 404 } as const
+
+  if (order.experience === 'consultation') {
+    return { error: 'Termín konzultace si domluvte přes kontakt na certifikátu.', status: 409 } as const
+  }
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -36,7 +40,7 @@ export async function bookGift(token: string, input: z.infer<typeof bookingSchem
         where: { id: input.slotId },
         include: { _count: { select: { bookings: true } } },
       })
-      if (!slot?.active || slot.startsAt <= new Date() || slot._count.bookings >= slot.capacity) {
+      if (!slot?.active || (order.experience && order.experience !== slot.kind) || slot.startsAt <= new Date() || slot._count.bookings >= slot.capacity) {
         return { error: 'Termín už není volný. Vyberte jiný.', status: 409 } as const
       }
       await tx.giftBooking.create({ data: { ...input, orderId: order.id } })

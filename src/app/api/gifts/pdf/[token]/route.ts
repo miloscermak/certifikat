@@ -8,7 +8,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const { token } = await params
   if (!giftTokenSchema.safeParse(token).success) return new Response(null, { status: 404 })
   const gift = await prisma.giftOrder.findUnique({ where: { token } })
-  if (!gift?.paidAt) return new Response(null, { status: 404 })
+  if (!gift?.paidAt || (gift.personalizationToken && !gift.personalizedAt)) return new Response(null, { status: 404 })
 
   const pdf = await giftPdf(gift, giftOrigin() + '/darek/' + token)
   return new Response(new Uint8Array(pdf), {

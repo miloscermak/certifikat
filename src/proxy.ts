@@ -49,5 +49,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/api/auth', '/api/certificates/:path*', '/api/gifts/checkout', '/api/gifts/book/:path*', '/api/gifts/admin'],
+  matcher: ['/api/auth', '/api/certificates/:path*', '/api/gifts/checkout', '/api/gifts/book/:path*', '/api/gifts/personalize/:path*', '/api/gifts/admin'],
 }

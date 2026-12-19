@@ -4,6 +4,7 @@ import { BookingForm } from '@/components/GiftForms'
 import prisma from '@/lib/db'
 import { availableGiftSlots } from '@/lib/gift-booking'
 import { giftDate, giftKindLabels } from '@/lib/gift-config'
+import { consultationContact, giftExperiences, giftVenue } from '@/lib/gift-experiences'
 import { giftTokenSchema } from '@/lib/gift-validation'
 
 export const dynamic = 'force-dynamic'
@@ -18,11 +19,16 @@ export default async function GiftPage({ params }: { params: Promise<{ token: st
   if (!giftTokenSchema.safeParse(token).success) notFound()
   const order = await prisma.giftOrder.findUnique({
     where: { token },
-    select: { paidAt: true, recipient: true, giver: true, dedication: true, booking: { include: { slot: true } } },
+    select: {
+      paidAt: true, recipient: true, giver: true, dedication: true, experience: true,
+      personalizationToken: true, personalizedAt: true, booking: { include: { slot: true } },
+    },
   })
-  if (!order?.paidAt) notFound()
-  const slots = order.booking ? [] : await availableGiftSlots()
+  if (!order?.paidAt || (order.personalizationToken && !order.personalizedAt)) notFound()
+  const experience = order.experience && giftExperiences[order.experience]
+  const contact = order.experience === 'consultation' ? consultationContact() : null
   const booked = order.booking?.slot
+  const slots = booked || contact ? [] : await availableGiftSlots(order.experience ?? undefined)
 
   return (
     <GiftLayout>
@@ -30,6 +36,7 @@ export default async function GiftPage({ params }: { params: Promise<{ token: st
         <div className="gift-recipient">
           <h1>Máte dárek.</h1>
           <PaperCertificate recipient={order.recipient} giver={order.giver} dedication={order.dedication} />
+          {experience && <p><strong>{experience.title}</strong> · {experience.duration}<br />{giftVenue}</p>}
           <a className="gift-download" href={'/api/gifts/pdf/' + token}>Stáhnout certifikát v PDF ↓</a>
         </div>
         <section>
@@ -40,6 +47,13 @@ export default async function GiftPage({ params }: { params: Promise<{ token: st
               {booked.details && <p>{booked.details}</p>}
               {booked.meetingUrl && <a className="gift-button" href={booked.meetingUrl}>Připojit se online ↗</a>}
               {order.booking?.sentAt ? <p>Potvrzení jsme poslali e-mailem.</p> : <p>Podrobnosti k rezervaci máte na této stránce.</p>}
+            </>
+          ) : contact ? (
+            <>
+              <h2>Domluvte si termín</h2>
+              <p>Napište nám nebo zavolejte. Domluvíme dvě hodiny v Praze a téma, které chcete probrat.</p>
+              <a className="gift-download" href={'mailto:' + contact.email}>{contact.email}</a>
+              <br /><a className="gift-download" href={'tel:' + contact.phone.replace(/\s/g, '')}>{contact.phone}</a>
             </>
           ) : (
             <>

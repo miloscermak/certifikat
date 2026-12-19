@@ -79,13 +79,13 @@ export function AddGiftSlot() {
           <option value="workshop">Workshop</option><option value="consultation">Online konzultace</option>
         </select>
       </label>
-      <label className="form-label">Název<input className="form-input" name="title" required maxLength={100} /></label>
+      <label className="form-label">Název<input className="form-input" name="title" key={kind + 'title'} defaultValue={kind === 'workshop' ? 'AI Masterclass' : ''} required maxLength={100} /></label>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="form-label">Začátek (pražský čas)<input className="form-input" type="datetime-local" name="startsAt" required /></label>
-        <label className="form-label">Délka v minutách<input key={kind + 'duration'} className="form-input" type="number" name="duration" defaultValue={kind === 'workshop' ? 120 : 45} min={15} max={720} required /></label>
+        <label className="form-label">Délka v minutách<input key={kind + 'duration'} className="form-input" type="number" name="duration" defaultValue={kind === 'workshop' ? 240 : 45} min={15} max={720} required /></label>
         <label className="form-label">Počet míst<input key={kind + 'capacity'} className="form-input" type="number" name="capacity" defaultValue={kind === 'workshop' ? 10 : 1} min={1} max={100} required /></label>
       </div>
-      <label className="form-label">Místo nebo další informace<textarea className="form-input" name="details" maxLength={300} rows={2} /></label>
+      <label className="form-label">Místo nebo další informace<textarea className="form-input" name="details" key={kind + 'details'} defaultValue={kind === 'workshop' ? 'Inspiruj.se, Václavské náměstí, Praha' : ''} maxLength={300} rows={2} /></label>
       <label className="form-label">Odkaz na online hovor (viditelný po rezervaci)
         <input className="form-input" type="url" name="meetingUrl" placeholder="https://…" maxLength={500} />
       </label>

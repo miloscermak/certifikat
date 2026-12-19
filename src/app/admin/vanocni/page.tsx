@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getSession } from '@/lib/auth'
 import prisma from '@/lib/db'
-import { giftDate, giftKindLabels } from '@/lib/gift-config'
+import { formatGiftPrice, giftDate, giftKindLabels } from '@/lib/gift-config'
 import { AddGiftSlot, GiftAdminAction } from '@/components/GiftAdmin'
 
 export const metadata = { title: 'Vánoční certifikáty · správa', robots: { index: false, follow: false } }
@@ -43,8 +43,12 @@ export default async function GiftAdminPage() {
         {!orders.length && <p>Zatím tu nejsou žádné zaplacené objednávky.</p>}
         <ul className="divide-y">
           {orders.map((order) => <li key={order.id} className="py-3 space-y-1">
-            <p>{order.recipient} · {order.buyerEmail} · {order.sentAt ? 'PDF odeslané' : 'PDF čeká na odeslání'}</p>
-            {!order.sentAt && <GiftAdminAction action="sendGift" id={order.id}>Poslat PDF</GiftAdminAction>}
+            <p>{order.recipient || 'Čeká na vytvoření certifikátu'} · {order.buyerEmail}
+              {order.chargedAmount !== null && ' · ' + formatGiftPrice(order.chargedAmount)}
+              {order.checkoutId?.startsWith('cs_test_') && ' · test'}
+            </p>
+            <p>{order.sentAt ? 'E-mail odeslaný' : 'E-mail čeká na odeslání'}</p>
+            {!order.sentAt && <GiftAdminAction action="sendGift" id={order.id}>Poslat e-mail</GiftAdminAction>}
           </li>)}
         </ul>
       </section>

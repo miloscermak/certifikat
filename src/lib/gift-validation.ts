@@ -10,6 +10,11 @@ const httpsLink = z.string().trim().max(500).url().refine((value) => value.start
 export const orderSchema = z.object({
   id: giftIdSchema,
   buyerEmail: giftEmail,
+  promotionCode: z.string().trim().max(64).refine(oneLine).transform((value) => value.toUpperCase()).default(''),
+})
+
+export const personalizationSchema = z.object({
+  experience: z.enum(['workshop', 'consultation']),
   recipient: personName.refine(oneLine),
   giver: z.string().trim().max(70).refine(oneLine),
   dedication: z.string().trim().max(240),

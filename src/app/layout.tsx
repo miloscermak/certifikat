@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Darujte AI · Vánoční certifikát Inspiruj.se',
     description: 'Daruj zážitek s umělou inteligencí',
-    url: 'https://darek.inspiruj.se',
+    url: 'https://certifikat.inspiruj.se',
     siteName: 'Daruj AI',
     locale: 'cs_CZ',
     type: 'website',

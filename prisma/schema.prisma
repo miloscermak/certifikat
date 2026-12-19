@@ -28,18 +28,24 @@ enum GiftKind {
 }
 
 model GiftOrder {
-  id               String       @id @db.Uuid
-  token            String       @unique @db.VarChar(48)
-  buyerEmail       String       @db.VarChar(254)
-  recipient        String       @db.VarChar(70)
-  giver            String       @db.VarChar(70)
-  dedication       String       @db.VarChar(240)
-  amount           Int
-  createdAt        DateTime     @default(now())
-  paidAt           DateTime?
-  checkoutId       String?      @unique
-  sentAt           DateTime?
-  booking          GiftBooking?
+  id                   String       @id @db.Uuid
+  token                String       @unique @db.VarChar(48)
+  buyerEmail           String       @db.VarChar(254)
+  recipient            String       @db.VarChar(70)
+  giver                String       @db.VarChar(70)
+  dedication           String       @db.VarChar(240)
+  amount               Int
+  createdAt            DateTime     @default(now())
+  paidAt               DateTime?
+  checkoutId           String?      @unique
+  sentAt               DateTime?
+  personalizationToken String?      @unique @db.VarChar(48)
+  personalizedAt       DateTime?
+  experience           GiftKind?
+  subtotalAmount       Int?
+  chargedAmount        Int?
+  promotionCode        String?      @db.VarChar(64)
+  booking              GiftBooking?
 }
 
 model GiftSlot {

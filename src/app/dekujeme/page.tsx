@@ -8,7 +8,7 @@ export default function ThankYou() {
     <GiftLayout>
       <main className="gift-frame gift-single">
         <h1>Děkujeme za objednávku.</h1>
-        <p>Jakmile platební brána potvrdí platbu, pošleme vám certifikát v PDF. Odkaz pro obdarovaného najdete v e-mailu i na certifikátu.</p>
+        <p>Po potvrzení objednávky vám přijde e-mail s odkazem. Na něm vyberete dárek, přidáte jméno a vytvoříte certifikát.</p>
         <Link className="gift-button" href="/">Zpět na úvod</Link>
       </main>
     </GiftLayout>
